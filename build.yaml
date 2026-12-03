@@ -8,7 +8,7 @@ description: >
   Genera un resumen anual en formato stories con lo más visto y escuchado,
   disponible en /recap/{año}, con una identidad visual distinta para cada año (2021–2026).
 category: "General"
-owner: "recap"
+owner: "euskonet"
 artifacts:
   - "Jellyfin.Plugin.Recap.dll"
 changelog: >

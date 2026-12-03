@@ -1,0 +1,26 @@
+name: Compilar
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["manifest.json", "**.md", "docs/**"]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        target: ["10.11", "12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            9.0.x
+            10.0.x
+      - run: scripts/package.sh 0.0.0 ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recap-${{ matrix.target }}
+          path: dist/*.zip

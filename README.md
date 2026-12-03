@@ -33,17 +33,40 @@ Controles: tocar a la derecha/izquierda (o ← →), mantener pulsado para pausa
 
 ## Instalación
 
-1. Compila (o usa el zip de `dist/`):
-   ```bash
-   ./build.sh        # Jellyfin 10.11.x (.NET 9)
-   ./build.sh 12     # Jellyfin 12.x (.NET 10)
-   ```
-2. Copia `Jellyfin.Plugin.Recap.dll` a `<carpeta de datos de Jellyfin>/plugins/Recap/`
-   (en Docker: `/config/plugins/Recap/`).
-3. Reinicia Jellyfin. Aparece en *Panel de control → Plugins → Recap*.
+### Desde Jellyfin (recomendado)
 
-Para un repositorio de plugins propio, `build.yaml` sirve de manifiesto para
-[jprm](https://github.com/oddstr13/jellyfin-plugin-repository-manager).
+1. *Panel de control → Plugins → Catálogo → ⚙ (Repositorios) → +*
+2. Nombre: `Recap` · URL:
+   ```
+   https://raw.githubusercontent.com/euskonet/jellyfin-plugin-recap/main/manifest.json
+   ```
+3. Vuelve al *Catálogo*, busca **Recap** e instálalo.
+4. Reinicia Jellyfin.
+
+Jellyfin elige automáticamente la compilación adecuada (10.11.x o 12.x) y avisará de las actualizaciones.
+
+### Manual
+
+Descarga el zip de [Releases](https://github.com/euskonet/jellyfin-plugin-recap/releases)
+(`recap_X.Y.Z.0.zip` para Jellyfin 10.11, `recap_X.Y.Z.1.zip` para Jellyfin 12) y descomprímelo en
+`<carpeta de datos de Jellyfin>/plugins/Recap/` (en Docker: `/config/plugins/Recap/`). Reinicia.
+
+### Compilar
+
+```bash
+./build.sh        # Jellyfin 10.11.x (.NET 9)
+./build.sh 12     # Jellyfin 12.x (.NET 10)
+```
+
+### Publicar una versión nueva
+
+```bash
+git tag -a v1.1.0 -m "Novedades de la versión"
+git push origin v1.1.0
+```
+
+La GitHub Action compila ambas variantes, crea la release y actualiza `manifest.json`;
+los servidores con el repositorio añadido verán la actualización.
 
 ## De dónde salen los datos
 
@@ -101,3 +124,7 @@ añadirlo a la lista `THEMES` de `core.js`.
 - Las fuentes se cargan de Google Fonts; sin conexión se usan fuentes del sistema.
 - Probado con Jellyfin 10.11.11 (Docker oficial): carga del plugin, registro de reproducciones,
   API, inicio de sesión, reutilización de la sesión web y audio de fondo.
+
+## Licencia
+
+GPL-3.0 (como la plantilla oficial de plugins de Jellyfin, que enlaza con bibliotecas GPL del servidor).
