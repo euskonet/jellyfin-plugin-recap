@@ -15,14 +15,6 @@
         "sourceUrl": "https://github.com/euskonet/jellyfin-plugin-recap/releases/download/v1.1.1/recap_1.1.1.0.zip",
         "checksum": "385e4d706bc50ef777ef5c934af612b9",
         "timestamp": "2026-12-03T17:53:58Z"
-      },
-      {
-        "version": "1.1.0.0",
-        "changelog": "Solo Jellyfin 12; corrige el audio de fondo en Jellyfin 12",
-        "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/euskonet/jellyfin-plugin-recap/releases/download/v1.1.0/recap_1.1.0.0.zip",
-        "checksum": "b5f268530b9a64f92372fb4ffdc692ce",
-        "timestamp": "2026-12-03T17:06:39Z"
       }
     ]
   }
