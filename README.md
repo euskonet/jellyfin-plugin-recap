@@ -43,19 +43,19 @@ Controles: tocar a la derecha/izquierda (o ← →), mantener pulsado para pausa
 3. Vuelve al *Catálogo*, busca **Recap** e instálalo.
 4. Reinicia Jellyfin.
 
-Jellyfin elige automáticamente la compilación adecuada (10.11.x o 12.x) y avisará de las actualizaciones.
+Requiere **Jellyfin 12** o posterior. Jellyfin avisará de las actualizaciones.
 
 ### Manual
 
-Descarga el zip de [Releases](https://github.com/euskonet/jellyfin-plugin-recap/releases)
-(`recap_X.Y.Z.0.zip` para Jellyfin 10.11, `recap_X.Y.Z.1.zip` para Jellyfin 12) y descomprímelo en
+Descarga `recap_X.Y.Z.0.zip` de [Releases](https://github.com/euskonet/jellyfin-plugin-recap/releases) y descomprímelo en
 `<carpeta de datos de Jellyfin>/plugins/Recap/` (en Docker: `/config/plugins/Recap/`). Reinicia.
 
 ### Compilar
 
+Requiere el SDK de .NET 10:
+
 ```bash
-./build.sh        # Jellyfin 10.11.x (.NET 9)
-./build.sh 12     # Jellyfin 12.x (.NET 10)
+./build.sh        # → dist/recap_<VERSION>.0.zip
 ```
 
 ### Publicar una versión nueva
@@ -69,7 +69,7 @@ git commit -am "Nuevo tema 2027"
 git push
 ```
 
-La GitHub Action compila ambas variantes, crea la release (y su etiqueta `v1.1.0`) y actualiza
+La GitHub Action compila el plugin, crea la release (y su etiqueta `v1.1.0`) y actualiza
 `manifest.json`; los servidores con el repositorio añadido verán la actualización.
 También funciona subiendo una etiqueta `vX.Y.Z`.
 
@@ -127,8 +127,8 @@ añadirlo a la lista `THEMES` de `core.js`.
 ## Notas
 
 - Las fuentes se cargan de Google Fonts; sin conexión se usan fuentes del sistema.
-- Probado con Jellyfin 10.11.11 (Docker oficial): carga del plugin, registro de reproducciones,
-  API, inicio de sesión, reutilización de la sesión web y audio de fondo.
+- Probado con Jellyfin 12.4.0 (Docker oficial): instalación, registro de reproducciones, API,
+  inicio de sesión, reutilización de la sesión web y audio de fondo.
 
 ## Licencia
 

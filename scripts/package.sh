@@ -1,21 +1,16 @@
 #!/usr/bin/env bash
-# Empaqueta el plugin para un repositorio de Jellyfin.
-#   scripts/package.sh <versión> <10.11|12>
-# Genera dist/recap_<versión-completa>.zip con la DLL y meta.json.
+# Empaqueta el plugin (Jellyfin 12.x) para el repositorio de plugins.
+#   scripts/package.sh <versión X.Y.Z>
+# Genera dist/recap_X.Y.Z.0.zip con la DLL y meta.json.
 set -euo pipefail
-VERSION="$1"; TARGET="$2"
+VERSION="$1"
+ABI="12.0.0.0"
+FULL="${VERSION}.0"   # Jellyfin usa versiones de 4 números
 cd "$(dirname "$0")/.."
-case "$TARGET" in
-  10.11) ABI="10.11.0.0"; REV=0 ;;
-  12)    ABI="12.0.0.0";  REV=1 ;;
-  *) echo "Destino desconocido: $TARGET" >&2; exit 1 ;;
-esac
-# El 4º número distingue la compilación: .0 = Jellyfin 10.11, .1 = Jellyfin 12.
-FULL="${VERSION}.${REV}"
-OUT="dist/build-$TARGET"
+OUT="dist/build"
 rm -rf "$OUT" && mkdir -p "$OUT"
 dotnet publish Jellyfin.Plugin.Recap/Jellyfin.Plugin.Recap.csproj -c Release \
-  -p:JellyfinTarget="$TARGET" -p:AssemblyVersion="$FULL" -p:FileVersion="$FULL" -o "$OUT/publish" >/dev/null
+  -p:AssemblyVersion="$FULL" -p:FileVersion="$FULL" -o "$OUT/publish" >/dev/null
 cp "$OUT/publish/Jellyfin.Plugin.Recap.dll" "$OUT/"
 python3 - "$OUT/meta.json" "$FULL" "$ABI" <<'PY'
 import json, sys, datetime

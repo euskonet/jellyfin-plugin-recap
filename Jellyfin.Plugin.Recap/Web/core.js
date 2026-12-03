@@ -262,7 +262,7 @@
     a.volume = 0.7;
     function src(item) {
       return BASE + '/Audio/' + item.id + '/universal?UserId=' + encodeURIComponent(STATE.userId || '') +
-        '&DeviceId=' + DEVICE_ID + '&api_key=' + encodeURIComponent(STATE.token) +
+        '&DeviceId=' + DEVICE_ID + '&ApiKey=' + encodeURIComponent(STATE.token) +
         '&Container=opus,webm|opus,mp3,aac,m4a|aac,m4b|aac,flac,webma,webm|webma,wav,ogg' +
         '&TranscodingContainer=mp4&TranscodingProtocol=http&AudioCodec=aac&MaxStreamingBitrate=320000&StartTimeTicks=300000000';
     }

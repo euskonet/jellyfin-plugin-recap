@@ -1,20 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!--
-    Por defecto compila para Jellyfin 10.11.x (.NET 9).
-    Para Jellyfin 12.x:  dotnet build -c Release -p:JellyfinTarget=12
-  -->
+  <!-- Jellyfin 12.x (.NET 10) -->
   <PropertyGroup>
-    <JellyfinTarget Condition="'$(JellyfinTarget)' == ''">10.11</JellyfinTarget>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(JellyfinTarget)' == '10.11'">
-    <TargetFramework>net9.0</TargetFramework>
-    <JellyfinVersion>10.11.11</JellyfinVersion>
-    <SqliteVersion>9.0.11</SqliteVersion>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(JellyfinTarget)' == '12'">
     <TargetFramework>net10.0</TargetFramework>
     <JellyfinVersion>12.4.0</JellyfinVersion>
     <SqliteVersion>10.0.0</SqliteVersion>

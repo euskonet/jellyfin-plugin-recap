@@ -3,7 +3,7 @@ name: Publicar versión
 # Publica una versión cuando:
 #  - cambia el fichero VERSION en main (p. ej. 1.0.0 -> 1.1.0), o
 #  - se sube una etiqueta vX.Y.Z.
-# Pasos: compila para Jellyfin 10.11 y 12, crea la release con los zips (y la etiqueta si
+# Pasos: compila para Jellyfin 12, crea la release con los zips (y la etiqueta si
 # no existe) y actualiza manifest.json en main para que Jellyfin vea la nueva versión.
 on:
   push:
@@ -25,9 +25,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: |
-            9.0.x
-            10.0.x
+          dotnet-version: 10.0.x
 
       - name: Determinar versión
         id: ver
@@ -47,8 +45,7 @@ jobs:
         run: |
           VERSION="${{ steps.ver.outputs.version }}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          scripts/package.sh "$VERSION" 10.11
-          scripts/package.sh "$VERSION" 12
+          scripts/package.sh "$VERSION"
           ls -la dist
 
       - name: Crear release
@@ -72,8 +69,7 @@ jobs:
           [ -z "$NOTES" ] && NOTES="Versión $V"
           git fetch origin main
           git checkout main && git reset --hard origin/main
-          python3 scripts/update_manifest.py manifest.json "dist/recap_$V.0.zip" "$V.0" "10.11.0.0" "$BASE/recap_$V.0.zip" "$NOTES"
-          python3 scripts/update_manifest.py manifest.json "dist/recap_$V.1.zip" "$V.1" "12.0.0.0" "$BASE/recap_$V.1.zip" "$NOTES"
+          python3 scripts/update_manifest.py manifest.json "dist/recap_$V.0.zip" "$V.0" "12.0.0.0" "$BASE/recap_$V.0.zip" "$NOTES"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add manifest.json
