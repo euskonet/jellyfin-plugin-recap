@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>Recap __RECAP_YEAR__</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/core.css?v=__RECAP_VERSION__">
+  <script>window.RECAP_BOOT = { year: __RECAP_YEAR__, demoAllowed: __RECAP_DEMO__, version: "__RECAP_VERSION__" };</script>
+</head>
+<body>
+  <div id="app">
+    <div class="stage" id="stage">
+      <div class="layer-bg" id="bg"></div>
+      <div class="layer-slides" id="slides"></div>
+      <div class="chrome" id="chrome">
+        <div class="bars" id="bars"></div>
+        <div class="topbar">
+          <span class="brand" id="brand"></span>
+          <button class="ic" id="btn-sound" aria-label="Sonido" hidden>♪</button>
+          <button class="ic" id="btn-pause" aria-label="Pausa">❚❚</button>
+          <a class="ic" id="btn-close" aria-label="Cerrar" href="../web/">✕</a>
+        </div>
+      </div>
+      <div class="overlay" id="overlay"></div>
+    </div>
+  </div>
+  <script src="assets/core.js?v=__RECAP_VERSION__"></script>
+</body>
+</html>

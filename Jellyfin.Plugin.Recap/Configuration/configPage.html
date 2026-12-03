@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <title>Recap</title>
+</head>
+<body>
+<div id="RecapConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
+    <div data-role="content">
+        <div class="content-primary">
+            <h2 class="sectionTitle">Recap — resumen anual</h2>
+            <p>Cada usuario puede ver su resumen en <code id="recapUrl">/recap/AAAA</code>. Prueba la demo en <a id="recapDemo" target="_blank" href="#">/recap/2026?demo=1</a>.</p>
+            <form id="RecapConfigForm">
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input id="EnableTracking" name="EnableTracking" type="checkbox" is="emby-checkbox" />
+                        <span>Registrar reproducciones</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Guarda cada reproducción (con sus metadatos) en la carpeta de datos del servidor. Recomendado aunque uses Playback Reporting.</div>
+                </div>
+                <div class="selectContainer">
+                    <label class="selectLabel" for="DataSource">Origen de los datos</label>
+                    <select is="emby-select" id="DataSource" name="DataSource" class="emby-select-withcolor emby-select">
+                        <option value="Auto">Automático (el más completo disponible)</option>
+                        <option value="PlaybackReporting">Plugin Playback Reporting</option>
+                        <option value="Tracker">Registro propio de Recap</option>
+                        <option value="UserData">Estimación (última reproducción y contador)</option>
+                    </select>
+                    <div class="fieldDescription">En automático se usa la fuente con más reproducciones del año; si no hay ninguna, se estima a partir de los datos de usuario.</div>
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="MinPlaySeconds">Segundos mínimos para contar una reproducción</label>
+                    <input id="MinPlaySeconds" name="MinPlaySeconds" type="number" is="emby-input" min="0" max="3600" />
+                </div>
+                <div class="inputContainer">
+                    <label class="inputLabel inputLabelUnfocused" for="TimeZoneId">Zona horaria</label>
+                    <input id="TimeZoneId" name="TimeZoneId" type="text" is="emby-input" placeholder="Europe/Madrid" />
+                    <div class="fieldDescription">Para las estadísticas por hora y día. Vacío = la zona del servidor.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input id="AllowAdminViewOthers" name="AllowAdminViewOthers" type="checkbox" is="emby-checkbox" />
+                        <span>Los administradores pueden ver el recap de otros usuarios</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Con <code>/recap/AAAA?user=ID_DE_USUARIO</code>.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label">
+                        <input id="EnableDemo" name="EnableDemo" type="checkbox" is="emby-checkbox" />
+                        <span>Permitir el modo demo</span>
+                    </label>
+                    <div class="fieldDescription checkboxFieldDescription">Datos ficticios sin iniciar sesión (<code>?demo=1</code>); útil para ver los diseños. Añade <code>&amp;theme=2023</code> para forzar un estilo.</div>
+                </div>
+                <div>
+                    <button is="emby-button" type="submit" class="raised button-submit block emby-button"><span>Guardar</span></button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script type="text/javascript">
+        var RecapConfig = { pluginUniqueId: '7b1f3c2e-5a4d-4e8b-9c61-2d0f8a9e7c41' };
+        var SOURCES = ['Auto', 'PlaybackReporting', 'Tracker', 'UserData'];
+
+        document.querySelector('#RecapConfigPage').addEventListener('pageshow', function () {
+            var y = new Date().getFullYear();
+            var base = ApiClient.serverAddress();
+            document.querySelector('#recapUrl').textContent = base + '/recap/' + y;
+            var demo = document.querySelector('#recapDemo');
+            demo.href = base + '/recap/' + y + '?demo=1';
+            demo.textContent = '/recap/' + y + '?demo=1';
+            Dashboard.showLoadingMsg();
+            ApiClient.getPluginConfiguration(RecapConfig.pluginUniqueId).then(function (config) {
+                document.querySelector('#EnableTracking').checked = config.EnableTracking;
+                var src = typeof config.DataSource === 'number' ? SOURCES[config.DataSource] : config.DataSource;
+                document.querySelector('#DataSource').value = src || 'Auto';
+                document.querySelector('#MinPlaySeconds').value = config.MinPlaySeconds;
+                document.querySelector('#TimeZoneId').value = config.TimeZoneId || '';
+                document.querySelector('#AllowAdminViewOthers').checked = config.AllowAdminViewOthers;
+                document.querySelector('#EnableDemo').checked = config.EnableDemo;
+                Dashboard.hideLoadingMsg();
+            });
+        });
+
+        document.querySelector('#RecapConfigForm').addEventListener('submit', function (e) {
+            Dashboard.showLoadingMsg();
+            ApiClient.getPluginConfiguration(RecapConfig.pluginUniqueId).then(function (config) {
+                config.EnableTracking = document.querySelector('#EnableTracking').checked;
+                config.DataSource = document.querySelector('#DataSource').value;
+                config.MinPlaySeconds = parseInt(document.querySelector('#MinPlaySeconds').value, 10) || 0;
+                config.TimeZoneId = document.querySelector('#TimeZoneId').value.trim();
+                config.AllowAdminViewOthers = document.querySelector('#AllowAdminViewOthers').checked;
+                config.EnableDemo = document.querySelector('#EnableDemo').checked;
+                ApiClient.updatePluginConfiguration(RecapConfig.pluginUniqueId, config).then(function (result) {
+                    Dashboard.processPluginConfigurationUpdateResult(result);
+                });
+            });
+            e.preventDefault();
+            return false;
+        });
+    </script>
+</div>
+</body>
+</html>
