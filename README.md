@@ -43,7 +43,7 @@ Controles: tocar a la derecha/izquierda (o ← →), mantener pulsado para pausa
 3. Vuelve al *Catálogo*, busca **Recap** e instálalo.
 4. Reinicia Jellyfin.
 
-Requiere **Jellyfin 12** o posterior. Jellyfin avisará de las actualizaciones.
+Requiere **Jellyfin 12.0** o posterior (cualquier 12.x). Jellyfin avisará de las actualizaciones.
 
 ### Manual
 
@@ -127,7 +127,7 @@ añadirlo a la lista `THEMES` de `core.js`.
 ## Notas
 
 - Las fuentes se cargan de Google Fonts; sin conexión se usan fuentes del sistema.
-- Probado con Jellyfin 12.4.0 (Docker oficial): instalación, registro de reproducciones, API,
+- Compilado contra Jellyfin 12.0, así que funciona en cualquier 12.x. Probado con 12.2 y 12.4 (Docker oficial): instalación, registro de reproducciones, API,
   inicio de sesión, reutilización de la sesión web y audio de fondo.
 
 ## Licencia
