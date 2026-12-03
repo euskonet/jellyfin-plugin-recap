@@ -1,12 +1,16 @@
 name: Publicar versión
 
-# Se lanza al subir una etiqueta vX.Y.Z (p. ej. v1.0.0):
-#  1. compila el plugin para Jellyfin 10.11 y 12
-#  2. crea una release de GitHub con los zips
-#  3. actualiza manifest.json en main para que Jellyfin vea la nueva versión
+# Publica una versión cuando:
+#  - cambia el fichero VERSION en main (p. ej. 1.0.0 -> 1.1.0), o
+#  - se sube una etiqueta vX.Y.Z.
+# Pasos: compila para Jellyfin 10.11 y 12, crea la release con los zips (y la etiqueta si
+# no existe) y actualiza manifest.json en main para que Jellyfin vea la nueva versión.
 on:
   push:
+    branches: [main]
+    paths: ["VERSION"]
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -25,34 +29,49 @@ jobs:
             9.0.x
             10.0.x
 
+      - name: Determinar versión
+        id: ver
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then V="${GITHUB_REF_NAME#v}"; else V="$(tr -d ' \n' < VERSION)"; fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+          if gh release view "v$V" >/dev/null 2>&1 && [[ "$GITHUB_REF" != refs/tags/* ]]; then
+            echo "La release v$V ya existe; nada que hacer."; echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Compilar y empaquetar
         id: build
+        if: steps.ver.outputs.skip != 'true'
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          # Jellyfin usa versiones de 4 números: X.Y.Z + compilación
+          VERSION="${{ steps.ver.outputs.version }}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           scripts/package.sh "$VERSION" 10.11
           scripts/package.sh "$VERSION" 12
           ls -la dist
 
       - name: Crear release
+        if: steps.ver.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           V="${{ steps.build.outputs.version }}"
-          gh release create "$GITHUB_REF_NAME" dist/recap_*.zip \
+          gh release create "${{ steps.ver.outputs.tag }}" dist/recap_*.zip --target "$GITHUB_SHA" \
             --title "Recap $V" \
             --notes "Instálalo desde Jellyfin añadiendo el repositorio: https://raw.githubusercontent.com/${{ github.repository }}/main/manifest.json" \
-            || gh release upload "$GITHUB_REF_NAME" dist/recap_*.zip --clobber
+            || gh release upload "${{ steps.ver.outputs.tag }}" dist/recap_*.zip --clobber
 
       - name: Actualizar manifest.json
+        if: steps.ver.outputs.skip != 'true'
         run: |
           V="${{ steps.build.outputs.version }}"
-          BASE="https://github.com/${{ github.repository }}/releases/download/$GITHUB_REF_NAME"
-          NOTES="$(git tag -l --format='%(contents:subject)' "$GITHUB_REF_NAME")"
+          TAG="${{ steps.ver.outputs.tag }}"
+          BASE="https://github.com/${{ github.repository }}/releases/download/$TAG"
+          NOTES="$(git log -1 --format=%s)"
           [ -z "$NOTES" ] && NOTES="Versión $V"
           git fetch origin main
-          git checkout main
+          git checkout main && git reset --hard origin/main
           python3 scripts/update_manifest.py manifest.json "dist/recap_$V.0.zip" "$V.0" "10.11.0.0" "$BASE/recap_$V.0.zip" "$NOTES"
           python3 scripts/update_manifest.py manifest.json "dist/recap_$V.1.zip" "$V.1" "12.0.0.0" "$BASE/recap_$V.1.zip" "$NOTES"
           git config user.name "github-actions[bot]"

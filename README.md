@@ -60,13 +60,18 @@ Descarga el zip de [Releases](https://github.com/euskonet/jellyfin-plugin-recap/
 
 ### Publicar una versión nueva
 
+Cambia el número en el fichero `VERSION` (p. ej. `1.1.0`) y súbelo a `main`; el mensaje del commit
+se usa como nota de la versión:
+
 ```bash
-git tag -a v1.1.0 -m "Novedades de la versión"
-git push origin v1.1.0
+echo 1.1.0 > VERSION
+git commit -am "Nuevo tema 2027"
+git push
 ```
 
-La GitHub Action compila ambas variantes, crea la release y actualiza `manifest.json`;
-los servidores con el repositorio añadido verán la actualización.
+La GitHub Action compila ambas variantes, crea la release (y su etiqueta `v1.1.0`) y actualiza
+`manifest.json`; los servidores con el repositorio añadido verán la actualización.
+También funciona subiendo una etiqueta `vX.Y.Z`.
 
 ## De dónde salen los datos
 
