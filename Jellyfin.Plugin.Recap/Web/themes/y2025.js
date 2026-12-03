@@ -10,7 +10,7 @@
   .theme-y2025.dark{--stage-bg:#111;--fg:#ecebe6;--chrome-fg:#ecebe6;--bar-bg:rgba(255,255,255,.25);--bar-fg:#ecebe6;--ic-bg:rgba(0,0,0,.5)}
   .theme-y2025 .layer-bg{background:var(--stage-bg)}
   .y25-noise{position:absolute;inset:-50%;opacity:.22;mix-blend-mode:multiply;animation:y25grain .5s steps(3) infinite;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E")}
   .theme-y2025.dark .y25-noise{mix-blend-mode:screen;opacity:.16;filter:invert(1)}
   @keyframes y25grain{0%{transform:translate(0,0)}33%{transform:translate(-4%,3%)}66%{transform:translate(3%,-5%)}}
   .y25-fold{position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.6%,rgba(0,0,0,.08) 50%,transparent 50.4%),radial-gradient(120% 80% at 50% 50%,transparent 60%,rgba(0,0,0,.25))}
@@ -59,6 +59,7 @@
   .y25-frame .n{font-family:'Anton';font-size:8cqw;color:var(--acc);width:6cqw}
   .y25-hl{background:linear-gradient(transparent 45%,var(--hl) 45%,var(--hl) 88%,transparent 88%);padding:0 .6cqw}
   .y25-btn{font-family:'Anton';text-transform:uppercase;font-size:4.4cqw;padding:2cqw 4cqw;background:#111;color:#ecebe6;border:0;cursor:pointer;text-decoration:none;display:inline-block;clip-path:polygon(0 4%,100% 0,98% 100%,2% 94%)}
+  .recap-capture .y25-stroke path{stroke-dashoffset:0}
   `;
 
   var FONTS = ["'Anton'", "'Special Elite'", "'Permanent Marker'", "'Bebas Neue'", "Georgia,serif", "'Anton'"];

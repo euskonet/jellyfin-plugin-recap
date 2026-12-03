@@ -72,6 +72,9 @@
   .y23-page a{color:#0000ee;text-decoration:underline;cursor:pointer}
   .y23-btn95{font-family:'Press Start 2P';font-size:2.6cqw;background:#c0c0c0;color:#000;border:0;padding:2cqw 3cqw;box-shadow:inset -2px -2px #000,inset 2px 2px #fff,inset -4px -4px #808080;cursor:pointer;text-decoration:none;display:inline-block}
   .y23-btn95:active{box-shadow:inset 2px 2px #000,inset -2px -2px #fff}
+  /* captura para compartir */
+  .recap-capture .y23-scrib path{stroke-dashoffset:0}
+  .recap-capture .y23-marq>div{padding-left:2cqw}
   `;
 
   var CURSOR = '<svg class="y23-cursor" viewBox="0 0 12 19" shape-rendering="crispEdges"><path d="M0 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H7v1h1v1h1v2H8v1H6v-1H5v-2H4v-1H3v1H2v1H1v1H0z" fill="#000"/><path d="M1 2h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1H6v1h1v2h1v1H7v-2H6v-1H5v-1H4v-1H3v1H2v1H1z" fill="#fff"/></svg>';

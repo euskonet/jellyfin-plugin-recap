@@ -17,7 +17,7 @@
   .theme-y2021 .layer-bg{background:var(--stage-bg);transition:background-color 1.2s}
   .y21-aura{position:absolute;width:90cqw;height:90cqw;border-radius:50%;filter:blur(14cqw);opacity:.75;mix-blend-mode:screen;transition:background 1.4s, transform 3s cubic-bezier(.45,0,.2,1)}
   .y21-ribbon{position:absolute;inset:0;width:100%;height:100%}
-  .y21-grain{position:absolute;inset:0;opacity:.18;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .y21-grain{position:absolute;inset:0;opacity:.18;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E")}
   .theme-y2021 .slide{padding:16cqh 7cqw 9cqh;justify-content:center}
   .y21-kicker{font-weight:800;font-stretch:125%;text-transform:uppercase;letter-spacing:.3em;font-size:3.2cqw;opacity:.9;margin-bottom:3cqh}
   .y21-wa{font-family:'Archivo',sans-serif;font-weight:900;font-stretch:62%;line-height:.82;text-transform:uppercase;display:block;

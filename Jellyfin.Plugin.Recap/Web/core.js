@@ -402,11 +402,14 @@
     stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     document.addEventListener('keydown', function (e) {
       if (e.target.tagName === 'INPUT') return;
+      if (STATE.sharing) { if (e.key === 'Escape') closeShare(); return; }
       if (e.key === 'ArrowRight') next();
       else if (e.key === 'ArrowLeft') prev();
       else if (e.key === ' ') { e.preventDefault(); if (!STATE.started) start(); else setPaused(!STATE.paused); }
       else if (e.key === 'm' || e.key === 'M') toggleMute();
+      else if ((e.key === 's' || e.key === 'S') && STATE.data) shareCurrent();
     });
+    $('btn-share').addEventListener('click', function (e) { e.stopPropagation(); shareCurrent(); });
     $('btn-pause').addEventListener('click', function () { if (!STATE.started) start(); else setPaused(!STATE.paused); });
     $('btn-sound').addEventListener('click', toggleMute);
     document.addEventListener('visibilitychange', function () { if (document.hidden && STATE.started) setPaused(true); });
@@ -416,6 +419,136 @@
     $('btn-sound').classList.toggle('off', STATE.muted);
     if (STATE.audio) { if (STATE.muted) STATE.audio.pause(); else if (STATE.started && !STATE.paused) STATE.audio.play().catch(function () { }); }
   }
+
+
+  /* ------------------------------------------------------------ compartir */
+  var SLUG = { intro: 'intro', total: 'minutos', genres: 'generos', hero: 'top', list: 'lista', clock: 'reloj', months: 'calendario', personality: 'perfil', summary: 'resumen', empty: 'recap' };
+  function shareText(s) {
+    var d = STATE.data || {}, y = YEAR, tag = ' #MiRecap' + y + ' #Jellyfin';
+    var top3 = function (items) { return (items || []).slice(0, 3).map(function (x, i) { return (i + 1) + '. ' + x.name; }).join('  '); };
+    switch (s.type) {
+      case 'intro': return 'Mi ' + y + ' en stories 🎬🎧' + tag;
+      case 'total': return fmt(s.value) + ' minutos de pelis, series y música en ' + y + ' 🤯' + tag;
+      case 'genres': return 'Mi género del año: ' + s.title + tag;
+      case 'hero': return ({ movie: 'Mi película del año: ', series: 'Mi serie del año: ', artist: 'Mi artista del año: ' }[s.cat] || '') + s.title + ' ' + ({ movie: '🎬', series: '📺', artist: '🎧' }[s.cat] || '') + tag;
+      case 'list': return ({ movies: 'Mis películas de ' + y, series: 'Mis series de ' + y, songs: 'Mis canciones de ' + y, albums: 'Mis álbumes de ' + y }[s.cat] || s.title) + ': ' + top3(s.items) + tag;
+      case 'clock': return 'Mi hora favorita para darle al play: ' + s.title + ' ⏰' + tag;
+      case 'months': return 'Mi mes más intenso de ' + y + ': ' + s.title + tag;
+      case 'personality': return 'Mi perfil ' + y + ': ' + s.title + tag;
+      case 'summary': return 'Mi ' + y + ': ' + fmt(d.totals && d.totals.minutes) + ' minutos' + (d.topArtists && d.topArtists[0] ? ' · artista: ' + d.topArtists[0].name : '') + (d.topMovies && d.topMovies[0] ? ' · peli: ' + d.topMovies[0].name : '') + tag;
+      default: return 'Mi Recap ' + y + tag;
+    }
+  }
+  var vendorPromise = null;
+  function loadVendor() {
+    if (window.modernScreenshot) return Promise.resolve();
+    return vendorPromise || (vendorPromise = new Promise(function (res, rej) {
+      var sc = document.createElement('script');
+      sc.src = 'assets/vendor/modern-screenshot.js?v=' + (BOOT.version || '1');
+      sc.onload = function () { res(); }; sc.onerror = rej;
+      document.head.append(sc);
+    }));
+  }
+  function frames(n) { return new Promise(function (r) { (function f() { if (n-- <= 0) r(); else requestAnimationFrame(f); })(); }); }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /** Imagen 1080×1920 del slide actual, sin controles. */
+  function captureSlide() {
+    var slide = STATE.slides[STATE.index];
+    var prevStyle = stage.getAttribute('style') || '';
+    var mark = h('div', { class: 'share-mark', text: 'Recap ' + YEAR + (STATE.data && STATE.data.serverName ? ' · ' + STATE.data.serverName : '') });
+    return loadVendor().then(function () {
+      stage.classList.add('recap-capture');
+      stage.style.width = '405px'; stage.style.height = '720px'; stage.style.aspectRatio = 'auto';
+      if (slide.type !== 'summary') stage.append(mark);
+      window.dispatchEvent(new Event('resize'));
+      return frames(3).then(function () { return wait(150); });
+    }).then(function () {
+      var skip = function (el) {
+        if (!el || el.nodeType !== 1) return false;
+        var c = el.classList;
+        if (c.contains('chrome') || c.contains('overlay') || c.contains('start-btn')) return true;
+        if (c.contains('slide') && !c.contains('is-active')) return true;
+        if (el.hasAttribute('data-noshare')) return true;
+        return el.closest && !!el.closest('.slide') && (el.tagName === 'BUTTON' || el.tagName === 'A');
+      };
+      return window.modernScreenshot.domToBlob(stage, {
+        scale: 1080 / 405,
+        type: 'image/png',
+        backgroundColor: getComputedStyle(stage).backgroundColor || '#000',
+        filter: function (n) { return !skip(n); },
+        timeout: 15000
+      });
+    }).finally(function () {
+      stage.classList.remove('recap-capture');
+      stage.setAttribute('style', prevStyle);
+      mark.remove();
+      window.dispatchEvent(new Event('resize'));
+    });
+  }
+
+  var shareBox = $('sharebox'), wasPlaying = false;
+  function closeShare() {
+    shareBox.hidden = true; shareBox.innerHTML = '';
+    if (shareBox._url) URL.revokeObjectURL(shareBox._url);
+    STATE.sharing = false;
+    if (wasPlaying) setPaused(false);
+  }
+  function shareCurrent() {
+    if (STATE.sharing || STATE.index < 0) return;
+    STATE.sharing = true;
+    wasPlaying = STATE.started && !STATE.paused;
+    if (STATE.started) setPaused(true);
+    var slide = STATE.slides[STATE.index];
+    var text = shareText(slide);
+    var name = 'recap-' + YEAR + '-' + String(STATE.index + 1).padStart(2, '0') + '-' + (SLUG[slide.type] || 'story') + (slide.cat ? '-' + slide.cat : '') + '.png';
+    shareBox.innerHTML = '';
+    shareBox.append(h('div', { class: 'panel' }, h('div', { class: 'loader' }), h('div', { text: 'Creando la imagen…' })));
+    shareBox.hidden = false;
+    captureSlide().then(function (blob) {
+      var file = new File([blob], name, { type: 'image/png' });
+      var url = URL.createObjectURL(blob); shareBox._url = url;
+      var msg = h('div', { class: 'msg' });
+      var acts = h('div', { class: 'acts' });
+      var canShareFiles = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+      if (canShareFiles) {
+        acts.append(h('button', { class: 'primary', text: 'Compartir…', onclick: function () {
+          navigator.share({ files: [file], text: text }).catch(function (e) {
+            // algunos destinos no aceptan texto + imagen: reintentamos solo con la imagen
+            if (e && e.name !== 'AbortError') navigator.share({ files: [file] }).catch(function () { });
+          });
+        } }));
+      }
+      acts.append(h('a', { class: canShareFiles ? '' : 'primary', href: url, download: name, text: '⬇ Descargar' }));
+      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+        acts.append(h('button', { text: '⧉ Copiar imagen', onclick: function () {
+          navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+            .then(function () { msg.textContent = 'Imagen copiada. Pégala en tu publicación.'; })
+            .catch(function () { msg.textContent = 'No se pudo copiar; descárgala.'; });
+        } }));
+      }
+      acts.append(h('button', { text: '𝕏 Publicar en X', onclick: function () {
+        window.open('https://x.com/intent/post?text=' + encodeURIComponent(text), '_blank', 'noopener');
+        msg.textContent = canShareFiles ? '' : 'Adjunta la imagen descargada o copiada a tu post.';
+      } }));
+      acts.append(h('button', { text: '⧉ Copiar texto', onclick: function () {
+        (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(function () { msg.textContent = 'Texto copiado.'; }, function () { msg.textContent = text; });
+      } }));
+      acts.append(h('button', { class: 'close', text: 'Cerrar', onclick: closeShare }));
+      shareBox.innerHTML = '';
+      shareBox.append(h('div', { class: 'panel' },
+        h('h3', { text: 'Comparte esta story' }),
+        h('img', { src: url, alt: 'Vista previa de la story' }),
+        acts, msg,
+        h('div', { class: 'hint', text: canShareFiles
+          ? 'En el móvil, «Compartir…» abre Instagram, X, WhatsApp… Elige «Historia» en Instagram.'
+          : 'Para Instagram, descarga la imagen y súbela como historia desde el móvil.' })));
+    }).catch(function (err) {
+      shareBox.innerHTML = '';
+      shareBox.append(h('div', { class: 'panel' }, h('h3', { text: 'No se pudo crear la imagen' }), h('div', { class: 'hint', text: String(err && err.message || err) }), h('div', { class: 'acts' }, h('button', { class: 'close', text: 'Cerrar', onclick: closeShare }))));
+    });
+  }
+  shareBox.addEventListener('click', function (e) { if (e.target === shareBox) closeShare(); });
 
   /* ------------------------------------------------------------ temas */
   var registered = {};
@@ -436,7 +569,7 @@
     });
   }
   function applyTheme(th) {
-    if (th.fonts) document.head.append(h('link', { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?' + th.fonts + '&display=swap' }));
+    if (th.fonts) document.head.append(h('link', { rel: 'stylesheet', crossorigin: 'anonymous', href: 'https://fonts.googleapis.com/css2?' + th.fonts + '&display=swap' }));
     if (th.css) document.head.append(h('style', { html: th.css }));
     document.documentElement.dataset.theme = th.id;
     stage.classList.add('theme-' + th.id);
@@ -472,6 +605,7 @@
     if (STATE.theme.setup) STATE.theme.setup(ctx);
     renderBars();
     setupAudio();
+    $('btn-share').hidden = false;
     go(0);
     stage.append(h('button', { class: 'btn start-btn', text: STATE.theme.startLabel || 'Empezar', onclick: function (e) { e.stopPropagation(); start(); } }));
   }

@@ -39,3 +39,19 @@ body{overscroll-behavior:none;touch-action:manipulation}
 .paused .slide *{animation-play-state:paused!important}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){.slide *{animation-duration:.01s!important;animation-iteration-count:1!important}}
+
+/* ---------- compartir ---------- */
+.recap-capture *,.recap-capture *::before,.recap-capture *::after{animation:none!important;transition:none!important}
+.recap-capture{border-radius:0!important;box-shadow:none!important}
+.share-mark{position:absolute;z-index:4;left:50%;bottom:2.2cqh;transform:translateX(-50%);white-space:nowrap;padding:1.2cqw 3cqw;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font:600 2.5cqw/1 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;pointer-events:none}
+.sharebox{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.sharebox[hidden]{display:none}
+.sharebox .panel{width:min(420px,100%);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:14px;overflow:auto}
+.sharebox img{max-height:min(58vh,560px);max-width:100%;border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.6);background:#222}
+.sharebox h3{margin:0;font-size:17px}
+.sharebox .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.sharebox .acts button,.sharebox .acts a{font:inherit;font-weight:600;font-size:14px;padding:12px 10px;border-radius:12px;border:0;background:#2a2a2a;color:#fff;cursor:pointer;text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px}
+.sharebox .acts .primary{grid-column:span 2;background:#fff;color:#000}
+.sharebox .acts .close{grid-column:span 2;background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.sharebox .hint{font-size:12px;opacity:.65;text-align:center;line-height:1.4;max-width:340px}
+.sharebox .msg{font-size:13px;min-height:1em;color:#9fe3a0}

@@ -28,6 +28,20 @@ Minutos totales (con reparto vídeo/música) · géneros · película del año y
 artista del año · top canciones · top álbumes · hora y día favoritos · mes más intenso y día récord ·
 racha de días seguidos · un «perfil» (criatura nocturna, modo maratón, alma melómana…) · resumen final.
 
+### Compartir
+
+Cada story tiene un botón **Compartir** (↑, o la tecla `S`) que genera una imagen vertical
+**1080×1920**, el formato de las historias de Instagram, sin controles y con una pequeña marca
+«Recap AAAA · servidor». Desde la vista previa puedes:
+
+- **Compartir…**: en el móvil abre el menú del sistema (Instagram → Historia, X, WhatsApp, Telegram…).
+- **Descargar** el PNG.
+- **Copiar imagen** para pegarla directamente en X, Mastodon, etc. desde el ordenador.
+- **Publicar en X** con un texto ya redactado (p. ej. «Mi canción del año: … #MiRecap2026»), y **Copiar texto**.
+
+La imagen se genera en el navegador con [modern-screenshot](https://github.com/qq15725/modern-screenshot)
+(MIT, incluida en el plugin); nada sale de tu servidor hasta que tú lo compartes.
+
 Mientras se ven las stories suena de fondo la canción más escuchada del año (botón ♪ para silenciar).
 Controles: tocar a la derecha/izquierda (o ← →), mantener pulsado para pausar, espacio, `M` para silenciar.
 

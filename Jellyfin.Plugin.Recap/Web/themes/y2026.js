@@ -16,7 +16,7 @@
   .theme-y2026{--stage-bg:${PAPER};--page-bg:#151a16;--fg:${INK};--chrome-fg:var(--fg);--bar-bg:rgba(128,128,128,.3);--bar-fg:var(--fg);--ic-bg:rgba(128,128,128,.18);--accent:${INK};--accent-fg:${PAPER};--acc:${TERRA};font-family:'Inter',system-ui,sans-serif;transition:color .8s}
   .theme-y2026 .layer-bg{background:var(--stage-bg);transition:background-color 1.2s}
   .y26-canvas{position:absolute;inset:0;width:100%;height:100%}
-  .y26-paper{position:absolute;inset:0;opacity:.35;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .y26-paper{position:absolute;inset:0;opacity:.35;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='4'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .35 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E")}
   .theme-y2026 .slide{padding:14cqh 7cqw 8cqh;color:var(--fg)}
   .y26-mono{font-family:'Space Mono',monospace;font-size:2.8cqw;letter-spacing:.06em;text-transform:uppercase}
   .y26-serif{font-family:'Instrument Serif',Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:.92}
@@ -122,6 +122,8 @@
   .y26-receipt .bar{height:9cqw;margin-top:2cqw;background:repeating-linear-gradient(90deg,#222 0 2px,transparent 2px 4px,#222 4px 7px,transparent 7px 8px,#222 8px 9px,transparent 9px 12px)}
   .y26-acts{display:flex;gap:2.4cqw;justify-content:center;margin-top:2.4cqh}
   .y26-acts .btn{font-size:3.6cqw;font-weight:600}
+  .recap-capture .y26-receipt{clip-path:none}
+  .recap-capture .y26-paper,.recap-capture .y26-sleeve.gone{display:none}
   `;
 
   /* ------------------------------------------------------------ campo topográfico */
@@ -341,7 +343,7 @@
             wrap.append(card, pack);
             I(wrap, 0.15);
             el._autoOpen = open;
-            I(h('div', { class: 'y26-hint', text: 'toca el sobre · mueve el cromo para ver el holograma' }), 0.4);
+            I(h('div', { class: 'y26-hint', 'data-noshare': '', text: 'toca el sobre · mueve el cromo para ver el holograma' }), 0.4);
             var others = (s.items || []).slice(1, 4).map(function (x) { return x.name; }).join(' · ');
             if (others) I(h('div', { class: 'y26-mono', style: { textAlign: 'center', marginTop: '1.4cqh', opacity: .8 }, text: 'También en tu álbum: ' + others }), 0.6);
           } else {
@@ -390,7 +392,7 @@
             el._resetCrate = function () { cur = 0; layout(); startAuto(); };
             layout();
             I(crate, 0.1); I(info, 0.3);
-            I(h('div', { class: 'y26-hint', text: 'arrastra hacia abajo o toca para hojear la caja' }), 0.5);
+            I(h('div', { class: 'y26-hint', 'data-noshare': '', text: 'arrastra hacia abajo o toca para hojear la caja' }), 0.5);
           } else if (s.cat === 'songs') {
             serif('Lo que <em>sonaba</em>', 'm', 0.1).style.marginTop = '3cqh';
             var list = h('div', { class: 'y26-songs' });
