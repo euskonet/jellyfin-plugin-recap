@@ -129,7 +129,7 @@ public class RecapStatsService
                 Minutes = Min(g.Sum(x => x.Ev.Seconds)),
                 Plays = g.Count()
             })
-            .OrderByDescending(r => r.Plays).ThenByDescending(r => r.Minutes).Take(TopN).ToList();
+            .OrderByDescending(r => r.Minutes).ThenByDescending(r => r.Plays).Take(TopN).ToList();
 
         stats.TopSeries = local.Where(x => x.Ev.Kind == "Episode" && !string.IsNullOrEmpty(x.Ev.SeriesName))
             .GroupBy(x => x.Ev.SeriesName!, StringComparer.OrdinalIgnoreCase)
