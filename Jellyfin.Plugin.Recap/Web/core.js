@@ -224,6 +224,10 @@
     var s = [];
     var t = d.totals || {};
     s.push({ type: 'intro', kicker: 'Recap ' + d.year, title: 'Tu ' + d.year + ' en ' + (d.serverName || 'Jellyfin'), sub: d.userName ? 'Hola, ' + d.userName : '' });
+    if (d.source === 'missing') {
+      s.push({ type: 'empty', title: 'Falta Playback Reporting', sub: 'Recap necesita el plugin Playback Reporting. Pide al administrador que lo instale desde el catálogo de Jellyfin.' });
+      return s;
+    }
     if (!t.minutes) {
       s.push({ type: 'empty', title: 'Aún no hay nada por aquí', sub: 'No encontramos reproducciones en ' + d.year + '. Dale al play y vuelve más tarde.' });
       return s;

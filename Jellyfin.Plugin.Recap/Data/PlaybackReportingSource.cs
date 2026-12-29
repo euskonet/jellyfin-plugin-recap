@@ -81,12 +81,11 @@ public class PlaybackReportingSource
             var seconds = reader.IsDBNull(6) ? 0 : Convert.ToDouble(reader.GetValue(6), CultureInfo.InvariantCulture);
 
             PlayEvent ev;
-            if (Guid.TryParse(itemIdRaw, out var itemId))
+            if (Guid.TryParse(itemIdRaw, out var itemId) && itemId != Guid.Empty)
             {
                 if (!cache.TryGetValue(itemId, out var template))
                 {
-                    var item = _libraryManager.GetItemById(itemId);
-                    template = item == null ? null : ItemMapper.ToEvent(item);
+                    template = Lookup(itemId);
                     cache[itemId] = template;
                 }
 
@@ -107,6 +106,20 @@ public class PlaybackReportingSource
         }
 
         return rows;
+    }
+
+    /// <summary>Metadatos actuales del elemento; null si ya no existe en la biblioteca.</summary>
+    private PlayEvent? Lookup(Guid itemId)
+    {
+        try
+        {
+            var item = _libraryManager.GetItemById(itemId);
+            return item == null ? null : ItemMapper.ToEvent(item);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private static PlayEvent Clone(PlayEvent t) => new()

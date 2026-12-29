@@ -10,24 +10,9 @@
         <div class="content-primary">
             <h2 class="sectionTitle">Recap — resumen anual</h2>
             <p>Cada usuario puede ver su resumen en <code id="recapUrl">/recap/AAAA</code>. Prueba la demo en <a id="recapDemo" target="_blank" href="#">/recap/2026?demo=1</a>.</p>
+            <p>Las estadísticas salen del plugin <b>Playback Reporting</b>, que es obligatorio: instálalo desde el catálogo de Jellyfin. Los años anteriores funcionan desde el primer día si ya lo tenías.</p>
+            <p id="recapNoPR" style="display:none;color:#ff6b6b"><b>⚠ Playback Reporting no está instalado.</b> Sin él, el recap aparecerá vacío.</p>
             <form id="RecapConfigForm">
-                <div class="checkboxContainer checkboxContainer-withDescription">
-                    <label class="emby-checkbox-label">
-                        <input id="EnableTracking" name="EnableTracking" type="checkbox" is="emby-checkbox" />
-                        <span>Registrar reproducciones</span>
-                    </label>
-                    <div class="fieldDescription checkboxFieldDescription">Guarda cada reproducción (con sus metadatos) en la carpeta de datos del servidor. Recomendado aunque uses Playback Reporting.</div>
-                </div>
-                <div class="selectContainer">
-                    <label class="selectLabel" for="DataSource">Origen de los datos</label>
-                    <select is="emby-select" id="DataSource" name="DataSource" class="emby-select-withcolor emby-select">
-                        <option value="Auto">Automático (el más completo disponible)</option>
-                        <option value="PlaybackReporting">Plugin Playback Reporting</option>
-                        <option value="Tracker">Registro propio de Recap</option>
-                        <option value="UserData">Estimación (última reproducción y contador)</option>
-                    </select>
-                    <div class="fieldDescription">En automático se usa la fuente con más reproducciones del año; si no hay ninguna, se estima a partir de los datos de usuario.</div>
-                </div>
                 <div class="inputContainer">
                     <label class="inputLabel inputLabelUnfocused" for="MinPlaySeconds">Segundos mínimos para contar una reproducción</label>
                     <input id="MinPlaySeconds" name="MinPlaySeconds" type="number" is="emby-input" min="0" max="3600" />
@@ -59,7 +44,6 @@
     </div>
     <script type="text/javascript">
         var RecapConfig = { pluginUniqueId: '7b1f3c2e-5a4d-4e8b-9c61-2d0f8a9e7c41' };
-        var SOURCES = ['Auto', 'PlaybackReporting', 'Tracker', 'UserData'];
 
         document.querySelector('#RecapConfigPage').addEventListener('pageshow', function () {
             var y = new Date().getFullYear();
@@ -68,11 +52,12 @@
             var demo = document.querySelector('#recapDemo');
             demo.href = base + '/recap/' + y + '?demo=1';
             demo.textContent = '/recap/' + y + '?demo=1';
+            ApiClient.getInstalledPlugins().then(function (list) {
+                var ok = (list || []).some(function (p) { return /playback\s*reporting/i.test(p.Name || ''); });
+                document.querySelector('#recapNoPR').style.display = ok ? 'none' : '';
+            });
             Dashboard.showLoadingMsg();
             ApiClient.getPluginConfiguration(RecapConfig.pluginUniqueId).then(function (config) {
-                document.querySelector('#EnableTracking').checked = config.EnableTracking;
-                var src = typeof config.DataSource === 'number' ? SOURCES[config.DataSource] : config.DataSource;
-                document.querySelector('#DataSource').value = src || 'Auto';
                 document.querySelector('#MinPlaySeconds').value = config.MinPlaySeconds;
                 document.querySelector('#TimeZoneId').value = config.TimeZoneId || '';
                 document.querySelector('#AllowAdminViewOthers').checked = config.AllowAdminViewOthers;
@@ -84,8 +69,6 @@
         document.querySelector('#RecapConfigForm').addEventListener('submit', function (e) {
             Dashboard.showLoadingMsg();
             ApiClient.getPluginConfiguration(RecapConfig.pluginUniqueId).then(function (config) {
-                config.EnableTracking = document.querySelector('#EnableTracking').checked;
-                config.DataSource = document.querySelector('#DataSource').value;
                 config.MinPlaySeconds = parseInt(document.querySelector('#MinPlaySeconds').value, 10) || 0;
                 config.TimeZoneId = document.querySelector('#TimeZoneId').value.trim();
                 config.AllowAdminViewOthers = document.querySelector('#AllowAdminViewOthers').checked;

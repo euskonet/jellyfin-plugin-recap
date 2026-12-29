@@ -11,9 +11,7 @@ namespace Jellyfin.Plugin.Recap.Stats;
 public class RecapStatsService
 {
     private const int TopN = 5;
-    private readonly PlayLog _playLog;
     private readonly PlaybackReportingSource _playbackReporting;
-    private readonly UserDataSource _userData;
     private readonly IUserManager _userManager;
     private readonly ILibraryManager _libraryManager;
     private readonly IServerApplicationHost _appHost;
@@ -21,17 +19,13 @@ public class RecapStatsService
     private readonly ConcurrentDictionary<string, (DateTime At, RecapStats Stats)> _cache = new();
 
     public RecapStatsService(
-        PlayLog playLog,
         PlaybackReportingSource playbackReporting,
-        UserDataSource userData,
         IUserManager userManager,
         ILibraryManager libraryManager,
         IServerApplicationHost appHost,
         ILogger<RecapStatsService> logger)
     {
-        _playLog = playLog;
         _playbackReporting = playbackReporting;
-        _userData = userData;
         _userManager = userManager;
         _libraryManager = libraryManager;
         _appHost = appHost;
@@ -55,12 +49,13 @@ public class RecapStatsService
     {
         var config = Plugin.Instance?.Configuration ?? new PluginConfiguration();
         var tz = ResolveTimeZone(config.TimeZoneId);
-        var (source, events) = LoadEvents(config, year, userId);
+        var available = _playbackReporting.Available;
+        var events = available ? _playbackReporting.Read(year, userId) : new List<PlayEvent>();
 
         // Normalizamos a hora local y filtramos el año.
         var local = events
             .Select(e => (Ev: e, At: TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(e.Ts, DateTimeKind.Utc), tz)))
-            .Where(x => x.At.Year == year && x.Ev.Seconds >= (source == "userdata" ? 0 : config.MinPlaySeconds))
+            .Where(x => x.At.Year == year && x.Ev.Seconds >= config.MinPlaySeconds)
             .ToList();
 
         var user = _userManager.GetUserById(userId);
@@ -70,8 +65,8 @@ public class RecapStatsService
             UserId = userId,
             UserName = user?.Username ?? string.Empty,
             ServerName = _appHost.FriendlyName,
-            Source = local.Count == 0 ? "none" : source,
-            Estimated = source == "userdata"
+            Source = !available ? "missing" : local.Count == 0 ? "none" : "playbackreporting",
+            Estimated = false
         };
 
         if (local.Count == 0)
@@ -214,38 +209,6 @@ public class RecapStatsService
             .OrderByDescending(r => r.Minutes).Take(3).ToList();
 
         return stats;
-    }
-
-    private (string Source, List<PlayEvent> Events) LoadEvents(PluginConfiguration config, int year, Guid userId)
-    {
-        switch (config.DataSource)
-        {
-            case RecapDataSource.PlaybackReporting:
-                return ("playbackreporting", _playbackReporting.Read(year, userId));
-            case RecapDataSource.Tracker:
-                return ("tracker", _playLog.Read(year, userId));
-            case RecapDataSource.UserData:
-                return ("userdata", _userData.Read(year, userId));
-        }
-
-        // Auto: la fuente con más reproducciones en el año; si no hay ninguna, estimación.
-        var pr = _playbackReporting.Read(year, userId);
-        var own = _playLog.Read(year, userId);
-        int InYear(List<PlayEvent> l) => l.Count(e => e.Ts.Year == year);
-        if (InYear(pr) > 0 || InYear(own) > 0)
-        {
-            return InYear(pr) >= InYear(own) ? ("playbackreporting", pr) : ("tracker", own);
-        }
-
-        try
-        {
-            return ("userdata", _userData.Read(year, userId));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Recap: no se pudo estimar a partir de los datos de usuario");
-            return ("none", new List<PlayEvent>());
-        }
     }
 
     private static string? ImageFor(PlayEvent e) => e.Kind switch

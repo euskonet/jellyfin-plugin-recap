@@ -10,10 +10,7 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
 {
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
-        serviceCollection.AddSingleton<PlayLog>();
         serviceCollection.AddSingleton<PlaybackReportingSource>();
-        serviceCollection.AddSingleton<UserDataSource>();
         serviceCollection.AddSingleton<RecapStatsService>();
-        serviceCollection.AddHostedService<PlaybackTracker>();
     }
 }

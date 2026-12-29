@@ -54,7 +54,7 @@ Controles: tocar a la derecha/izquierda (o ← →), mantener pulsado para pausa
    ```
    https://raw.githubusercontent.com/euskonet/jellyfin-plugin-recap/main/manifest.json
    ```
-3. Vuelve al *Catálogo*, busca **Recap** e instálalo.
+3. Vuelve al *Catálogo* e instala **Playback Reporting** (obligatorio) y **Recap**.
 4. Reinicia Jellyfin.
 
 Requiere **Jellyfin 12.0** o posterior (cualquier 12.x). Jellyfin avisará de las actualizaciones.
@@ -72,34 +72,12 @@ Requiere el SDK de .NET 10:
 ./build.sh        # → dist/recap_<VERSION>.0.zip
 ```
 
-### Publicar una versión nueva
-
-Cambia el número en el fichero `VERSION` (p. ej. `1.1.0`) y súbelo a `main`; el mensaje del commit
-se usa como nota de la versión:
-
-```bash
-echo 1.1.0 > VERSION
-git commit -am "Nuevo tema 2027"
-git push
-```
-
-La GitHub Action compila el plugin, crea la release (y su etiqueta `v1.1.0`) y actualiza
-`manifest.json`; los servidores con el repositorio añadido verán la actualización.
-También funciona subiendo una etiqueta `vX.Y.Z`.
-
 ## De dónde salen los datos
 
-Jellyfin no guarda un histórico de reproducciones, así que el plugin combina tres fuentes
-(configurable en la página del plugin):
-
-1. **Registro propio** (activado por defecto): desde que instalas el plugin, cada reproducción se guarda
-   con sus metadatos en `<datos>/data/recap/plays-AAAA.jsonl`. El recap sobrevive aunque borres contenido.
-2. **Playback Reporting**: si tienes ese plugin, se lee su `playback_reporting.db`, así que **los años
-   anteriores también funcionan** desde el primer día.
-3. **Estimación**: si no hay histórico, se usa la fecha de última reproducción y el contador de cada
-   elemento (el resumen muestra «estimado»).
-
-En modo *Automático* se usa la fuente con más reproducciones del año.
+Recap necesita el plugin **[Playback Reporting](https://github.com/jellyfin/jellyfin-plugin-playbackreporting)**
+(está en el catálogo oficial de Jellyfin). El resumen se calcula a partir de su base de datos
+`playback_reporting.db`, así que los años anteriores funcionan desde el primer día si ya lo tenías instalado.
+Sin él, el recap aparece vacío con un aviso.
 
 ## Autenticación
 
@@ -114,8 +92,6 @@ pueden ver el de otros con `?user=ID` si lo activas).
 
 | Opción | Por defecto |
 |---|---|
-| Registrar reproducciones | Sí |
-| Origen de los datos | Automático |
 | Segundos mínimos para contar una reproducción | 30 |
 | Zona horaria para horas/días | la del servidor |
 | Admins pueden ver otros usuarios | No |
@@ -127,9 +103,7 @@ pueden ver el de otros con `?user=ID` si lo activas).
 Jellyfin.Plugin.Recap/
   Plugin.cs, PluginServiceRegistrator.cs
   Api/RecapController.cs        rutas /recap, /recap/{año}, /recap/assets/*, /recap/api/{año}
-  Data/PlaybackTracker.cs       escucha PlaybackStart/Stopped y guarda en PlayLog
   Data/PlaybackReportingSource  lector de playback_reporting.db
-  Data/UserDataSource.cs        estimación a partir de datos de usuario
   Stats/RecapStatsService.cs    agregación (tops, horas, meses, rachas…)
   Web/core.js, core.css         motor de stories (barras, gestos, audio, auth)
   Web/themes/yAAAA.js           un fichero autocontenido por identidad visual
@@ -141,7 +115,7 @@ añadirlo a la lista `THEMES` de `core.js`.
 ## Notas
 
 - Las fuentes se cargan de Google Fonts; sin conexión se usan fuentes del sistema.
-- Compilado contra Jellyfin 12.0, así que funciona en cualquier 12.x. Probado con 12.2 y 12.4 (Docker oficial): instalación, registro de reproducciones, API,
+- Compilado contra Jellyfin 12.0, así que funciona en cualquier 12.x. Probado con 12.2 y 12.4 (Docker oficial): instalación, lectura de Playback Reporting, API,
   inicio de sesión, reutilización de la sesión web y audio de fondo.
 
 ## Licencia
